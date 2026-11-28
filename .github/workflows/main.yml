@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -14,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -28,15 +29,16 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Setup Android SDK
+      - name: Setup Android SDK tools
         uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
 
-      - name: Verify files
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install "platform-tools"
+          sdkmanager --install "platforms;android-35"
+          sdkmanager --install "build-tools;35.0.0"
+
+      - name: Verify project files
         run: |
           set -eux
           test -s www/index.html
@@ -45,13 +47,13 @@ jobs:
           test -s www/js/pdf.min.js
           test -s www/js/pdf.worker.min.js
 
-      - name: Install Node dependencies
+      - name: Install dependencies
         run: npm install
 
-      - name: Add Android
+      - name: Add Android platform
         run: npx cap add android
 
-      - name: Sync Android
+      - name: Sync Capacitor
         run: npx cap sync android
 
       - name: Build APK
